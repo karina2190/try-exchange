@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: try-exchange-config
+  labels:
+    app.kubernetes.io/part-of: try-exchange
+data:
+  DB_HOST: {{ .Values.config.dbHost | quote }}
+  DB_PORT: {{ .Values.config.dbPort | quote }}
+  DB_NAME: {{ .Values.config.dbName | quote }}
+  APP_VERSION: {{ .Values.global.appVersion | quote }}
+  ARTIFICIAL_LATENCY_MS: {{ .Values.config.artificialLatencyMs | quote }}
+  WORKER_INTERVAL_SECONDS: {{ .Values.worker.intervalSeconds | quote }}

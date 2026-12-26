@@ -1,0 +1,99 @@
+global:
+  appVersion: "v1.0.0"
+
+config:
+  dbHost: "postgres-service"
+  dbPort: "5432"
+  dbName: "trydb"
+  artificialLatencyMs: "0"
+
+secret:
+  dbUser: "tryuser"
+  dbPassword: "trypassword123"
+
+postgres:
+  image:
+    repository: postgres
+    tag: "16-alpine"
+  storageSize: "1Gi"
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "256Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+
+api:
+  replicaCount: 2
+  image:
+    repository: try-api
+    tag: "v1.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 8000
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+    limits:
+      cpu: "300m"
+      memory: "256Mi"
+  hpa:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 50
+  probes:
+    readiness:
+      path: /health/ready
+      initialDelaySeconds: 5
+      periodSeconds: 5
+    liveness:
+      path: /health/live
+      initialDelaySeconds: 10
+      periodSeconds: 10
+
+worker:
+  replicaCount: 1
+  image:
+    repository: try-worker
+    tag: "v1.0.0"
+    pullPolicy: IfNotPresent
+  intervalSeconds: "2"
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "64Mi"
+    limits:
+      cpu: "150m"
+      memory: "128Mi"
+
+frontend:
+  replicaCount: 2
+  image:
+    repository: try-frontend
+    tag: "v1.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 8080
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "64Mi"
+    limits:
+      cpu: "150m"
+      memory: "128Mi"
+
+observability:
+  serviceMonitor:
+    enabled: true
+    interval: 10s
+  prometheusRule:
+    enabled: true
+    latencyThresholdSeconds: 0.5
+    alertFor: 30s
+  grafanaDashboard:
+    enabled: true

@@ -1,0 +1,26 @@
+{{- if .Values.observability.prometheusRule.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: try-api-alerts
+  labels:
+    app: try-api
+    release: monitoring
+spec:
+  groups:
+    - name: try-exchange-slo.rules
+      rules:
+        - alert: HighOrderLatencySLO
+          expr: |
+            histogram_quantile(
+              0.95,
+              sum(rate(order_processing_duration_seconds_bucket[2m])) by (le)
+            ) > {{ .Values.observability.prometheusRule.latencyThresholdSeconds }}
+          for: {{ .Values.observability.prometheusRule.alertFor }}
+          labels:
+            severity: critical
+            service: try-api
+          annotations:
+            summary: "SLO Breach: High Order Processing Latency on try-api"
+            description: "p95 latency for POST /api/orders exceeded {{ .Values.observability.prometheusRule.latencyThresholdSeconds }}s (current value: {{ `{{ $value | humanizeDuration }}` }})."
+{{- end }}

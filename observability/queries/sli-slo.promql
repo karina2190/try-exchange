@@ -1,0 +1,29 @@
+# ==============================================================================
+# SLI 1: Order Processing Latency (p95) for POST /api/orders
+# SLO: p95 < 0.5s (500ms) during a controlled 5-minute load test
+# ==============================================================================
+histogram_quantile(
+  0.95,
+  sum(rate(order_processing_duration_seconds_bucket[2m])) by (le)
+)
+
+# ==============================================================================
+# SLI 2: Availability / Success Rate (non-5xx requests)
+# SLO: >= 99% of requests succeed without 5xx server errors
+# ==============================================================================
+100 * (
+  1 - (
+    sum(rate(http_requests_total{status=~"5.."}[5m]))
+    /
+    clamp_min(sum(rate(http_requests_total[5m])), 1)
+  )
+)
+
+# ==============================================================================
+# Additional metrics for the Grafana Dashboard
+# ==============================================================================
+# Orders placed per second (split by BUY vs SELL)
+sum(rate(orders_placed_total[1m])) by (order_type)
+
+# Current live EUR/TRY exchange rate
+current_try_rate
