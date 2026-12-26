@@ -1,0 +1,12 @@
+{{- if .Values.observability.grafanaDashboard.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: try-exchange-grafana-dashboard
+  labels:
+    grafana_dashboard: "1"
+    app.kubernetes.io/part-of: try-exchange
+data:
+  try-exchange-dashboard.json: |-
+{{ .Files.Get "dashboards/try-exchange-dashboard.json" | indent 4 }}
+{{- end }}

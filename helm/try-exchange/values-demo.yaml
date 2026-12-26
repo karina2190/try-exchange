@@ -1,0 +1,19 @@
+global:
+  appVersion: "v1.0.0"
+
+config:
+  artificialLatencyMs: "0"
+
+api:
+  replicaCount: 2
+  image:
+    tag: "v1.0.0"
+
+worker:
+  image:
+    tag: "v1.0.0"
+
+frontend:
+  replicaCount: 2
+  image:
+    tag: "v1.0.0"

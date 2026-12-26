@@ -1,0 +1,2 @@
+config:
+  artificialLatencyMs: "1200"
